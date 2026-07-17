@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plan-galaxy"
+version = "0.1.0"
+description = "Turn any project schedule (.mpp, MSPDI, Primavera…) into an interactive 3D galaxy — the critical path as a constellation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Francisco Lomas" }]
+keywords = ["project-management", "critical-path", "visualization", "threejs", "ms-project", "mpp", "primavera", "gantt"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business :: Scheduling",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = ["mpxj>=13", "JPype1>=1.5"]
+
+[project.urls]
+Homepage = "https://github.com/franciscolomas/plan-galaxy"
+
+[project.scripts]
+plan-galaxy = "plan_galaxy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+plan_galaxy = ["template/*.html"]

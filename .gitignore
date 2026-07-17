@@ -1,0 +1,29 @@
+# ── datos de proyecto (confidenciales — nunca al repo) ──
+*.mpp
+*.mpx
+*.xer
+*.pmxml
+*.pod
+*.planner
+*.gan
+plan_data.json
+
+# ── salidas generadas ──
+*.html
+!src/plan_galaxy/template/galaxy_template.html
+
+# ── python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# ── sistema / editor ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
