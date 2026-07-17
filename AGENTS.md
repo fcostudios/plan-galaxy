@@ -29,6 +29,68 @@ plan-galaxy/
 Generated HTML files are throwaway artifacts (gitignored). Never commit real
 schedule files — `.gitignore` blocks `*.mpp/*.xer/…` on purpose.
 
+## Onboarding a user (agent runbook)
+
+Follow this when a user just cloned the repo and wants you to install it,
+take a schedule file, and produce the visualization. This is a *usage* flow,
+not a code-change flow — you're driving the CLI on their behalf. Work from
+the repo root. Ask before doing anything that touches their real files.
+
+**0 · Detect state.** Is the package installed?
+`command -v plan-galaxy || python3 -c 'import plan_galaxy'`. If neither works,
+go to step 1. Confirm you're in the repo root (`pyproject.toml` present).
+
+**1 · Install + diagnose (one step).** Run `./scripts/setup.sh`. It checks
+Python 3.10+, pip, and Java, does `pip install -e .`, then runs a `--demo`
+smoke test. It exits non-zero only on hard failures; **Java warnings are
+fine** — Java is needed only to read real files, never for the demo. To
+diagnose without installing, use `./scripts/setup.sh --doctor`.
+
+**2 · Pitch the capabilities (briefly).** Tell the user what they get: each
+schedule file becomes a *galaxy*, plan chapters become *star systems*, tasks
+become *planets* whose world type encodes status (habitable=done,
+jungle=on-track, desert=slipping, volcanic=late, cratered=not-started), and
+the incomplete tasks holding the end date render as a numbered **critical-
+path constellation**. Output is one self-contained HTML — no server. Then
+ask which path they want: **demo** or **their own plan**.
+
+**3a · Demo path (no Java, no files).** Run `plan-galaxy --demo --open`.
+This is also the right first move to prove the install works before touching
+their data. Verify: exit 0 and an HTML file was produced.
+
+**3b · Real-plan path.** First confirm Java 17+ (`java -version`); if missing,
+give the OS-specific fix from step 1 / the "Requirements" section and note
+the demo still works meanwhile. Then gather from the user:
+  - **File path(s)** — `.mpp`, `.xml` (MSPDI), `.mpx`, `.xer`, PMXML. Each
+    file becomes one galaxy. Never commit these (gitignored by design).
+  - Optional: a **`--title`**, and if multiple files, **`--names "A,B,C"`**
+    (must have exactly as many names as files, else the CLI errors).
+  - Optional: **`--today YYYY-MM-DD`** if the status cutover isn't literally
+    today; **`--owner-field N`** if owners live in a Project TextN field
+    other than 10.
+Run e.g. `plan-galaxy "<file>" --open` (quote paths with spaces). Add
+`--json out.json` if the user also wants the normalized plan data.
+
+**4 · Verify + report.** The CLI prints per-galaxy task/system counts to
+stderr — relay them. Confirm the output HTML exists and opened. If the user
+reports a blank/broken page, that's a template concern → use the headless
+Playwright recipe below (capture `pageerror`, screenshot, LOOK). `--demo`
+exiting 0 with zero page errors is the minimum sanity bar.
+
+**5 · Common issues → fixes.**
+  - *Java not found / `start_jvm_or_die` error* → install JRE 17+ (see step 1);
+    demo path needs no Java.
+  - *Owners all show "—"* → point `--owner-field N` at the right Project TextN
+    field, or they come from resource assignments as a fallback.
+  - *Critical path looks empty/wrong* → widen `--crit-window DÍAS` (default 15);
+    it's the final-window definition, not Project's slack.
+  - *One huge system, unreadable* → lower `--split-threshold N` (default 30) so
+    big chapters split into sub-chapters.
+  - *`error: --names debe tener tantos nombres como archivos`* → name count
+    must equal file count.
+Full flag reference is the table in `README.md`; `plan-galaxy --help` lists
+them all (help text is Spanish, as is the whole UI — keep it that way).
+
 ## How it works
 
 1. `cli.py` parses each schedule via **MPXJ** (import path `org.mpxj`, NOT

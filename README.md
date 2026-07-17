@@ -3,6 +3,12 @@
 **Turn any project schedule into an interactive 3D galaxy — and the critical
 path into a constellation.**
 
+![The universe view — each project is a galaxy, orbiting a central "plan
+closure" star with a live countdown.](docs/img/universe.jpg)
+
+<sub>☝️ The built-in demo (`plan-galaxy --demo --open`) — no files, no Java.
+Every image below is that same demo.</sub>
+
 Feed it MS Project files (or Primavera, MSPDI, and anything else
 [MPXJ](https://www.mpxj.org) reads) and get a single self-contained HTML you
 can open, share, or drop on a shared drive. Each project becomes a galaxy,
@@ -24,7 +30,12 @@ fly through. Global search brings any task, system, or owner to front-center
 with a 3-second spotlight. ACES film grading, nebulas, and a twinkling
 starfield make it feel like a game cinematic, not a Gantt chart.
 
-*(Add screenshots/GIF to `docs/` — the universe, a system, the critical path.)*
+### See it in motion
+
+| Drill into a galaxy | Explore a system | Fly the critical path |
+|:--:|:--:|:--:|
+| ![A galaxy: each workstream is a star that burns with the health of its tasks.](docs/img/galaxy.jpg) | ![A star system: tasks orbit as planets whose world type is their status.](docs/img/system.jpg) | ![The critical path as a numbered constellation of the tasks holding the end date.](docs/img/critical.jpg) |
+| Workstreams are **stars** — color = aggregate health, satellites hint at their planets. | Tasks are **planets**: 🟦 completed · 🟩 on track · 🟨 slipping · 🟥 late · ⚪ pending · 💎 milestone. Lines are dependencies. | **Ruta crítica**: the incomplete tasks finishing in the final window, ordered as the chain to your close date. |
 
 ## Absurdly easy start
 
@@ -93,9 +104,12 @@ regenerations.
 ## For contributors & AI agents
 
 `AGENTS.md` is the full technical spec (architecture, data rules, template
-internals, hard-won gotchas, verification recipe, roadmap). `CLAUDE.md` is
-the Claude Code entry point. PRs should include a screenshot — most bugs
-here are visual.
+internals, hard-won gotchas, verification recipe, roadmap) — and it opens
+with an **agent onboarding runbook**: point any AI agent (Claude Code, etc.)
+at this repo and say *"install this and turn my plan into a galaxy"*, and it
+has a step-by-step flow to install, take your file, generate, and verify.
+`CLAUDE.md` is the Claude Code entry point. PRs should include a screenshot —
+most bugs here are visual.
 
 ## License
 

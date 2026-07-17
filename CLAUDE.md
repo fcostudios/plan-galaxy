@@ -4,6 +4,13 @@
 rules, template internals, gotchas, verification workflow, current state and
 roadmap. This file only adds Claude-specific quick reference.
 
+## Onboarding a user
+
+If a user asks you to install the tool, take a schedule file, and produce the
+visualization, follow the **"Onboarding a user (agent runbook)"** section in
+`AGENTS.md` — it's the step-by-step flow (detect state → `setup.sh` → demo or
+real plan → verify → common-issue fixes).
+
 ## Quick commands
 
 ```bash

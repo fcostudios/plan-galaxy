@@ -169,45 +169,90 @@ def parse_project(path, gx_id, gx_name, hue, cfg):
 
 # ───────────────────────── modo demo (sin Java) ─────────────────────────
 
-DEMO_SYSTEMS = [
-    ('Tecnología', [('Inventario de sistemas', 8, 100), ('Separar infraestructura', 20, 70),
-                    ('Migración de datos', 15, 25), ('Ciberseguridad y accesos', 10, 40),
-                    ('Go live', 0, 0)]),
-    ('Operaciones', [('Mapa de procesos', 10, 100), ('Manuales y SLAs', 14, 55),
-                     ('Contratos proveedores', 12, 30)]),
-    ('Legal', [('Due diligence', 18, 100), ('Contratos marco', 15, 60),
-               ('Aprobaciones regulatorias', 25, 10), ('Firma y cierre', 0, 0)]),
-    ('Finanzas', [('Balances de apertura', 12, 80), ('Tesorería independiente', 9, 0),
-                  ('Presupuesto standalone', 10, 15)]),
+# Universo de ejemplo cuidadosamente diseñado para mostrar TODAS las
+# capacidades: los cinco tipos de mundo (completada · en curso · en riesgo ·
+# atrasada · pendiente), hitos (cristales), dos galaxias con salud contrastada
+# y un desenlace común que forma la constelación de la ruta crítica.
+#
+# Cada tarea es (nombre, inicio_offset, duración, %avance, responsable) donde
+# inicio_offset son días relativos a --today (negativo = pasado). Un hito es
+# duración 0. Los estados se derivan de fechas + avance, así que colocamos las
+# tareas en la línea de tiempo para provocar cada estado de forma deliberada.
+DEMO_GALAXIES = [
+    ('Programa Helios', [   # el carve-out: bajo presión, recuperándose
+        ('Tecnología', [
+            ('Inventario de sistemas',              -58, 12, 100, 'Ada Lovelace'),
+            ('Separación de red y datacenter',      -30, 45,  44, 'Alan Turing'),
+            ('Endurecimiento de ciberseguridad',    -30, 20,  35, 'Katherine Johnson'),
+            ('Migración de datos productiva',       -50, 96,   4, 'Grace Hopper'),
+            ('Corte y puesta en marcha (go-live)',   52,  0,   0, 'Alan Turing'),
+        ]),
+        ('Operaciones', [
+            ('Mapa de procesos objetivo',           -50, 14, 100, 'María Ríos'),
+            ('Selección de proveedores logísticos', -40, 25,  40, 'Diego Salas'),
+            ('Manuales operativos y SLAs',          -20, 40,  30, 'Camila Restrepo'),
+            ('Transición del centro de servicios',    8, 30,   0, 'María Ríos'),
+        ]),
+        ('Legal y Regulatorio', [
+            ('Due diligence legal',                 -60, 20, 100, 'Jorge Luis Borges'),
+            ('Contratos de transición (TSA)',       -25, 35,  70, 'Katherine Johnson'),
+            ('Aprobaciones regulatorias',           -50, 100,  5, 'Ada Lovelace'),
+            ('Firma y cierre legal',                 55,  0,   0, 'Jorge Luis Borges'),
+        ]),
+        ('Finanzas', [
+            ('Balances de apertura',                -45, 18, 100, 'Grace Hopper'),
+            ('Modelo de presupuesto standalone',    -15, 28,  55, 'Camila Restrepo'),
+            ('Tesorería y bancos independientes',    -8, 40,  30, 'Diego Salas'),
+            ('Cierre financiero Día 1 (hito)',       50,  0,   0, 'Grace Hopper'),
+        ]),
+        ('Personas y RR. HH.', [
+            ('Transferencia de empleados',          -35, 30, 100, 'María Ríos'),
+            ('Comunicación y gestión del cambio',   -20, 50,  52, 'Camila Restrepo'),
+            ('Plan de nómina independiente',        -12, 35,  12, 'Alan Turing'),
+        ]),
+    ]),
+    ('Integración Aurora', [   # la integración: más sana, en marcha
+        ('Comercial', [
+            ('Estrategia de marca unificada',       -40, 20, 100, 'Camila Restrepo'),
+            ('Migración de clientes y CRM',         -15, 40,  66, 'Diego Salas'),
+            ('Catálogo y precios integrados',        -5, 35,  40, 'María Ríos'),
+        ]),
+        ('Producto e Ingeniería', [
+            ('Unificación de plataforma',           -30, 55,  60, 'Alan Turing'),
+            ('APIs y single sign-on',               -10, 45,  35, 'Ada Lovelace'),
+            ('Lanzamiento de producto conjunto (hito)', 48, 0, 0, 'Grace Hopper'),
+        ]),
+        ('Personas', [
+            ('Armonización de beneficios',          -25, 30,  85, 'Katherine Johnson'),
+            ('Onboarding cultural',                 -18, 40,  58, 'Jorge Luis Borges'),
+        ]),
+        ('Oficina de Integración (PMO)', [
+            ('Gobierno del programa',               -55, 60,  90, 'Ada Lovelace'),
+            ('Realización de sinergias',            -10, 60,   2, 'Diego Salas'),
+            ('Cierre de la integración (hito)',      52,  0,   0, 'Ada Lovelace'),
+        ]),
+    ]),
 ]
 
 
 def demo_plan(cfg):
     """Universo sintético para probar la visualización sin archivos ni Java."""
     today = cfg.today
-    epoch = today - dt.timedelta(days=60)
-    galaxies = [{'id': 'g0', 'name': 'Proyecto Andrómeda', 'hue': HUES[0]},
-                {'id': 'g1', 'name': 'Proyecto Vía Láctea', 'hue': HUES[1]}]
-    systems, tasks = [], []
+    galaxies, systems, tasks = [], [], []
     uid = 0
-    for gi, g in enumerate(galaxies):
-        cursor = 0
-        for si, (sname, ts) in enumerate(DEMO_SYSTEMS):
+    for gi, (gname, gsystems) in enumerate(DEMO_GALAXIES):
+        galaxies.append({'id': f'g{gi}', 'name': gname, 'hue': HUES[gi % len(HUES)]})
+        for si, (sname, ts) in enumerate(gsystems):
             sid = f"g{gi}s{si}"
-            systems.append({'id': sid, 'gx': g['id'], 'name': sname, 'sector': None})
+            systems.append({'id': sid, 'gx': f'g{gi}', 'name': sname, 'sector': None})
             prev = None
-            for (name, dur, pct) in ts:
+            for (name, start_off, dur, pct, owner) in ts:
                 uid += 1
-                # cada galaxia con ritmo distinto para variar los mundos
-                pct = min(100, max(0, pct + (18 if gi else 0)))
-                start = epoch + dt.timedelta(days=cursor)
-                fin = start + dt.timedelta(days=max(dur, 1))
-                cursor += max(dur, 1) // 2 + 2
+                start = today + dt.timedelta(days=start_off)
+                fin = start + dt.timedelta(days=dur)  # dur 0 = hito
                 status, expected = semaforo(pct, start, fin, today, cfg.grace_days)
                 tid = f"g{gi}_{uid}"
-                tasks.append({'id': tid, 'sys': sid, 'name': name,
-                    'owner': ['Ada Lovelace', 'Jorge Luis', 'María Ríos',
-                              'Alan Turing'][uid % 4],
+                tasks.append({'id': tid, 'sys': sid, 'name': name, 'owner': owner,
                     'dur': dur, 'deps': [prev] if prev else [],
                     'progress': pct, 'type': 'hito' if dur == 0 else 'tarea',
                     'startS': fmt(start), 'finS': fmt(fin),
